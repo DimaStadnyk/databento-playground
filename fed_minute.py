@@ -1,20 +1,16 @@
 """What happens to CME bitcoin price and spread when the Fed announces the rate?"""
-import os
-
-import databento as db
 import matplotlib.pyplot as plt
 import pandas as pd
-from dotenv import load_dotenv
 
-load_dotenv()
+from common import load, save_chart
 
 # rate decision of 9 December 2026: +0.25%, to 4.00-4.25%
 # https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm
 DECISION = pd.Timestamp("2026-12-09 14:00", tz="America/New_York")
 WINDOW = pd.Timedelta(minutes=5)
-CACHE = "data/btc_fed_mbp1.dbn.zst"
 
-request = dict(
+quotes = load(
+    "btc_fed_mbp1",
     dataset="GLBX.MDP3",
     symbols="BTC.v.0",
     stype_in="continuous",
@@ -23,15 +19,6 @@ request = dict(
     end=DECISION + WINDOW,
 )
 
-if os.path.exists(CACHE):
-    data = db.DBNStore.from_file(CACHE)
-else:
-    client = db.Historical()
-    print(f"cost: ${client.metadata.get_cost(**request):.2f}")
-    os.makedirs("data", exist_ok=True)
-    data = client.timeseries.get_range(**request, path=CACHE)
-
-quotes = data.to_df()
 quotes["mid"] = (quotes["bid_px_00"] + quotes["ask_px_00"]) / 2
 quotes["spread"] = quotes["ask_px_00"] - quotes["bid_px_00"]
 minutes = (quotes.index - DECISION).total_seconds() / 60
@@ -78,6 +65,4 @@ top.set_title(
     f"Fed raises the rate: the bitcoin spread gets {worst / usual:.0f}x wider in 2 seconds",
     loc="left", fontweight="bold", fontsize=14,
 )
-fig.tight_layout()
-os.makedirs("charts", exist_ok=True)
-fig.savefig("charts/fed_minute.png", dpi=150)
+save_chart(fig, "fed_minute")

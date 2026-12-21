@@ -1,21 +1,17 @@
 """When is CME bitcoin liquid? Volume by weekday and hour, London time."""
-import os
-
-import databento as db
 import matplotlib.pyplot as plt
 import pandas as pd
-from dotenv import load_dotenv
 from matplotlib.colors import LinearSegmentedColormap
 
-load_dotenv()
+from common import load, save_chart
 
 # 4 full weeks, after both the UK and the US changed their clocks
 START = "2026-11-02"
 END = "2026-11-30"
 TZ = "Europe/London"
-CACHE = "data/btc_ohlcv_1m.dbn.zst"
 
-request = dict(
+bars = load(
+    "btc_ohlcv_1m",
     dataset="GLBX.MDP3",
     symbols="BTC.v.0",  # contract with the most volume the day before
     stype_in="continuous",
@@ -24,15 +20,7 @@ request = dict(
     end=pd.Timestamp(END, tz=TZ),
 )
 
-if os.path.exists(CACHE):
-    data = db.DBNStore.from_file(CACHE)
-else:
-    client = db.Historical()
-    print(f"cost: ${client.metadata.get_cost(**request):.2f}")
-    os.makedirs("data", exist_ok=True)
-    data = client.timeseries.get_range(**request, path=CACHE)
-
-volume = data.to_df()["volume"].tz_convert(TZ)
+volume = bars["volume"].tz_convert(TZ)
 
 # minutes without trades are not in the data, so fill the empty hours with 0
 hours = pd.date_range(START, END, freq="h", tz=TZ, inclusive="left")
@@ -65,6 +53,4 @@ ax.set_title(
     f"CME bitcoin trades {afternoon / morning:.0f}x more after New York opens than in the London morning",
     loc="left", fontweight="bold", fontsize=14, pad=28,
 )
-fig.tight_layout()
-os.makedirs("charts", exist_ok=True)
-fig.savefig("charts/volume_heatmap.png", dpi=150)
+save_chart(fig, "volume_heatmap")
