@@ -44,3 +44,33 @@ Best bid and ask for 5 minutes before and after the decision of 9 December 2026 
 
 Data: `mbp-1`, about $0.01. It is only one event, so not a rule for every Fed meeting.
 It also shows only the best price, not how much is waiting behind it (that would be `mbp-10`).
+
+## 3. How much will it cost me?
+
+`python cost.py BTC.v.0 2026-11-01 2026-12-01 --task spread`
+
+Shows the price of every data type for a contract and a period, and which one is enough
+for the task. It only asks for prices, which is
+[free](https://databento.com/docs/api-historical/basics/metered-pricing), nothing is downloaded.
+
+```
+BTC.v.0, 2026-11-01 to 2026-12-01
+
+ohlcv-1d  $     0.00   daily candles
+ohlcv-1h  $     0.01   hourly candles
+ohlcv-1m  $     0.09   minute candles
+ohlcv-1s  $     0.36   second candles
+bbo-1m    $     0.06   best bid/ask every minute  <--
+bbo-1s    $     2.30   best bid/ask every second
+trades    $     0.21   every trade
+tbbo      $     0.34   every trade + bid/ask just before it
+mbp-1     $     2.81   every change of the best bid/ask
+mbp-10    $    19.20   every change of the top 10 price levels
+mbo       $    12.04   every single order
+
+For 'spread' (how wide the spread is during the day) take bbo-1m: $0.06
+The most detailed data (mbo) would be $12.04
+```
+
+Tasks: `trend`, `backtest`, `spread`, `flow`, `slippage`, `news`, `depth`, `queue`
+(`python cost.py --help` explains them). Which data fits which task is my own pick, not Databento's.
