@@ -6,9 +6,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-def load(name, **request):
+def load(**request):
     """Download once, then read from the data folder so we don't pay twice."""
-    path = f"data/{name}.dbn.zst"
+    start, end = (request[key].tz_convert("UTC").strftime("%Y%m%d-%H%M") for key in ("start", "end"))
+    path = f"data/{request['symbols']}_{request['schema']}_{start}_{end}.dbn.zst"
     if not os.path.exists(path):
         client = db.Historical()
         print(f"cost: ${client.metadata.get_cost(**request):.2f}")

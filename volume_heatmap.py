@@ -11,7 +11,6 @@ END = "2026-11-30"
 TZ = "Europe/London"
 
 bars = load(
-    "btc_ohlcv_1m",
     dataset="GLBX.MDP3",
     symbols="BTC.v.0",  # contract with the most volume the day before
     stype_in="continuous",

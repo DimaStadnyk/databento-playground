@@ -10,7 +10,6 @@ DECISION = pd.Timestamp("2026-12-09 14:00", tz="America/New_York")
 WINDOW = pd.Timedelta(minutes=5)
 
 quotes = load(
-    "btc_fed_mbp1",
     dataset="GLBX.MDP3",
     symbols="BTC.v.0",
     stype_in="continuous",
