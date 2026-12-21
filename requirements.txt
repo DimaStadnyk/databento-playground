@@ -1,0 +1,5 @@
+databento
+pandas
+matplotlib
+python-dotenv
+requests
