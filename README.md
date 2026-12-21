@@ -74,3 +74,25 @@ The most detailed data (mbo) would be $12.04
 
 Tasks: `trend`, `backtest`, `spread`, `flow`, `slippage`, `news`, `depth`, `queue`
 (`python cost.py --help` explains them). Which data fits which task is my own pick, not Databento's.
+
+## 4. CME future vs Binance spot
+
+`python futures_vs_spot.py`
+
+How much more or less does bitcoin cost on CME than on Binance, and how does it change over a month?
+
+![futures vs spot](charts/futures_vs_spot.png)
+
+- In November 2026 the future was about 0.1% above spot (median), and above it 81% of the time.
+- The gap was 0.3-0.4% in the first week and almost zero before the November contract expired (27 November).
+- With the December contract it jumps back to about 0.2%. That is a different contract, not a market move.
+- Binance prices are in USDT, which was about 0.1% below $1. Without converting it,
+  the future looks 0.1% **cheaper** than spot in late November, when they really were almost equal.
+
+Data: the same `ohlcv-1m` as in the first chart, and the free monthly files from
+[data.binance.vision](https://data.binance.vision). I count 1 USDC as $1, which is close but not exact.
+Fees are not included. Hours with less than 10 minutes of trading are not drawn (mostly weekends).
+
+## Notes
+
+Downloaded data is kept in `data/`, so running a script again is free.
